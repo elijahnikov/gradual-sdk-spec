@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gradual.so/schemas/evaluation-batch.schema.json",
+  "title": "EvaluationBatchPayload",
+  "description": "Batched evaluation events sent from SDK to the edge service",
+  "type": "object",
+  "required": ["meta", "events"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["projectId", "organizationId", "environmentId", "sdkVersion"],
+      "properties": {
+        "projectId": { "type": "string" },
+        "organizationId": { "type": "string" },
+        "environmentId": { "type": "string" },
+        "sdkVersion": { "type": "string" },
+        "sdkPlatform": { "type": "string" }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/EvaluationEvent" }
+    }
+  },
+  "$defs": {
+    "EvaluationEvent": {
+      "type": "object",
+      "required": ["schemaVersion", "key", "reasons", "flagVersion", "evaluatedAt", "contextKinds", "contextKeys", "timestamp", "isAnonymous"],
+      "properties": {
+        "schemaVersion": { "type": "integer", "const": 1 },
+        "key": { "type": "string" },
+        "value": {},
+        "variationKey": { "type": "string" },
+        "reasons": { "type": "array" },
+        "ruleId": { "type": "string" },
+        "flagVersion": { "type": "integer" },
+        "policyVersion": { "type": "integer" },
+        "evaluatedAt": { "type": "string", "format": "date-time" },
+        "evaluationDurationUs": { "type": "integer" },
+        "inputsUsed": { "type": "array", "items": { "type": "string" } },
+        "traceId": { "type": "string" },
+        "contextKinds": { "type": "array", "items": { "type": "string" } },
+        "contextKeys": {
+          "type": "object",
+          "additionalProperties": { "type": "array", "items": { "type": "string" } }
+        },
+        "contextIdentityHash": { "type": "string" },
+        "timestamp": { "type": "integer" },
+        "isAnonymous": { "type": "boolean" },
+        "matchedTargetName": { "type": "string" },
+        "errorDetail": { "type": "string" }
+      }
+    }
+  }
+}

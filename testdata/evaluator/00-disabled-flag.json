@@ -1,0 +1,62 @@
+{
+  "description": "Flag disabled returns off variation regardless of targets",
+  "tests": [
+    {
+      "name": "returns off variation when flag is disabled",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": false,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": []
+      },
+      "context": {},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "off"}]
+      }
+    },
+    {
+      "name": "returns off variation regardless of matching targets",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": false,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "type": "rule",
+            "variationKey": "on",
+            "sortOrder": 0,
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "plan",
+                "operator": "equals",
+                "value": "pro"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"plan": "pro"}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "reasons": [{"type": "off"}]
+      }
+    }
+  ]
+}

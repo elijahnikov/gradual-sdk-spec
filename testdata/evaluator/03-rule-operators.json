@@ -1,0 +1,1142 @@
+{
+  "description": "Tests all rule operators: equals, not_equals, contains, starts_with, ends_with, greater_than, less_than, greater_than_or_equal, less_than_or_equal, in, not_in, exists, not_exists, AND logic, and custom context kinds.",
+  "tests": [
+    {
+      "name": "equals operator matches",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "pro plan",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "plan",
+                "operator": "equals",
+                "value": "pro"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"plan": "pro"}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "pro plan"
+      }
+    },
+    {
+      "name": "equals operator does not match",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "pro plan",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "plan",
+                "operator": "equals",
+                "value": "pro"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"plan": "free"}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "not_equals operator matches",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "not pro",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "plan",
+                "operator": "not_equals",
+                "value": "pro"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"plan": "free"}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "not pro"
+      }
+    },
+    {
+      "name": "not_equals operator does not match",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "not pro",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "plan",
+                "operator": "not_equals",
+                "value": "pro"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"plan": "pro"}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "contains operator matches",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "gradual email",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "email",
+                "operator": "contains",
+                "value": "@gradual.so"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"email": "eli@gradual.so"}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "gradual email"
+      }
+    },
+    {
+      "name": "contains operator does not match",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "gradual email",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "email",
+                "operator": "contains",
+                "value": "@gradual.so"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"email": "eli@other.com"}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "starts_with operator matches",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "US country",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "country",
+                "operator": "starts_with",
+                "value": "US"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"country": "US-CA"}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "US country"
+      }
+    },
+    {
+      "name": "starts_with operator does not match",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "US country",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "country",
+                "operator": "starts_with",
+                "value": "US"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"country": "UK-LDN"}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "ends_with operator matches",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "dot com email",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "email",
+                "operator": "ends_with",
+                "value": ".com"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"email": "eli@test.com"}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "dot com email"
+      }
+    },
+    {
+      "name": "ends_with operator does not match",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "dot com email",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "email",
+                "operator": "ends_with",
+                "value": ".com"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"email": "eli@test.io"}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "greater_than operator matches",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "adult",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "age",
+                "operator": "greater_than",
+                "value": 18
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"age": 25}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "adult"
+      }
+    },
+    {
+      "name": "greater_than operator does not match equal value",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "adult",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "age",
+                "operator": "greater_than",
+                "value": 18
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"age": 18}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "greater_than operator does not match lesser value",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "adult",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "age",
+                "operator": "greater_than",
+                "value": 18
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"age": 10}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "less_than operator matches",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "low score",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "score",
+                "operator": "less_than",
+                "value": 50
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"score": 30}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "low score"
+      }
+    },
+    {
+      "name": "less_than operator does not match equal value",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "low score",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "score",
+                "operator": "less_than",
+                "value": 50
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"score": 50}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "greater_than_or_equal operator matches equal value",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "adult or equal",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "age",
+                "operator": "greater_than_or_equal",
+                "value": 18
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"age": 18}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "adult or equal"
+      }
+    },
+    {
+      "name": "greater_than_or_equal operator does not match lesser value",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "adult or equal",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "age",
+                "operator": "greater_than_or_equal",
+                "value": 18
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"age": 17}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "less_than_or_equal operator matches equal value",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "score at or below limit",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "score",
+                "operator": "less_than_or_equal",
+                "value": 50
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"score": 50}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "score at or below limit"
+      }
+    },
+    {
+      "name": "less_than_or_equal operator does not match greater value",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "score at or below limit",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "score",
+                "operator": "less_than_or_equal",
+                "value": 50
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"score": 51}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "in operator matches",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "allowed countries",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "country",
+                "operator": "in",
+                "value": ["US", "UK", "CA"]
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"country": "US"}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "allowed countries"
+      }
+    },
+    {
+      "name": "in operator does not match",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "allowed countries",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "country",
+                "operator": "in",
+                "value": ["US", "UK", "CA"]
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"country": "DE"}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "not_in operator matches",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "not blocked countries",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "country",
+                "operator": "not_in",
+                "value": ["CN", "RU"]
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"country": "US"}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "not blocked countries"
+      }
+    },
+    {
+      "name": "not_in operator does not match",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "not blocked countries",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "country",
+                "operator": "not_in",
+                "value": ["CN", "RU"]
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"country": "CN"}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "exists operator matches",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "has beta flag",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "betaUser",
+                "operator": "exists",
+                "value": null
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"betaUser": true}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "has beta flag"
+      }
+    },
+    {
+      "name": "exists operator does not match",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "has beta flag",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "betaUser",
+                "operator": "exists",
+                "value": null
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "not_exists operator matches",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "not banned",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "banned",
+                "operator": "not_exists",
+                "value": null
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "not banned"
+      }
+    },
+    {
+      "name": "not_exists operator does not match",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "not banned",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "banned",
+                "operator": "not_exists",
+                "value": null
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"banned": true}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "AND logic - all conditions match",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "pro US users",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "plan",
+                "operator": "equals",
+                "value": "pro"
+              },
+              {
+                "contextKind": "user",
+                "attributeKey": "country",
+                "operator": "equals",
+                "value": "US"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"plan": "pro", "country": "US"}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "pro US users"
+      }
+    },
+    {
+      "name": "AND logic - one condition fails",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "pro US users",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "plan",
+                "operator": "equals",
+                "value": "pro"
+              },
+              {
+                "contextKind": "user",
+                "attributeKey": "country",
+                "operator": "equals",
+                "value": "US"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"plan": "pro", "country": "UK"}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "custom context kind - company",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "large companies",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "company",
+                "attributeKey": "size",
+                "operator": "greater_than",
+                "value": 100
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"company": {"size": 500}},
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "large companies"
+      }
+    }
+  ]
+}

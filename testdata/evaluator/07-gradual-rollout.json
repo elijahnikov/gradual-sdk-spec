@@ -1,0 +1,352 @@
+{
+  "description": "Gradual rollout uses a schedule of steps to change rollout percentages over time. Each step has a duration and percentage weights. The evaluator picks the active step based on elapsed time since startedAt.",
+  "tests": [
+    {
+      "name": "first step at start",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": "on"},
+          "off": {"key": "off", "value": "off"}
+        },
+        "defaultVariationKey": "off",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "on", "weight": 10000},
+            {"variationKey": "off", "weight": 90000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "id",
+          "startedAt": "2025-01-01T00:00:00Z",
+          "schedule": [
+            {
+              "durationMinutes": 120,
+              "variations": [
+                {"variationKey": "on", "weight": 10000},
+                {"variationKey": "off", "weight": 90000}
+              ]
+            },
+            {
+              "durationMinutes": 240,
+              "variations": [
+                {"variationKey": "on", "weight": 50000},
+                {"variationKey": "off", "weight": 50000}
+              ]
+            },
+            {
+              "durationMinutes": 0,
+              "variations": [
+                {"variationKey": "on", "weight": 100000},
+                {"variationKey": "off", "weight": 0}
+              ]
+            }
+          ]
+        },
+        "offVariationKey": "off",
+        "targets": []
+      },
+      "context": {"user": {"id": "user-1"}},
+      "segments": {},
+      "options": {"now": "2025-01-01T00:00:00Z"},
+      "expected": {
+        "value": "off",
+        "variationKey": "off",
+        "reasons": [{"type": "gradual_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "advances to second step",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": "on"},
+          "off": {"key": "off", "value": "off"}
+        },
+        "defaultVariationKey": "off",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "on", "weight": 10000},
+            {"variationKey": "off", "weight": 90000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "id",
+          "startedAt": "2025-01-01T00:00:00Z",
+          "schedule": [
+            {
+              "durationMinutes": 120,
+              "variations": [
+                {"variationKey": "on", "weight": 10000},
+                {"variationKey": "off", "weight": 90000}
+              ]
+            },
+            {
+              "durationMinutes": 240,
+              "variations": [
+                {"variationKey": "on", "weight": 50000},
+                {"variationKey": "off", "weight": 50000}
+              ]
+            },
+            {
+              "durationMinutes": 0,
+              "variations": [
+                {"variationKey": "on", "weight": 100000},
+                {"variationKey": "off", "weight": 0}
+              ]
+            }
+          ]
+        },
+        "offVariationKey": "off",
+        "targets": []
+      },
+      "context": {"user": {"id": "user-1"}},
+      "segments": {},
+      "options": {"now": "2025-01-01T02:01:00Z"},
+      "expected": {
+        "value": "on",
+        "variationKey": "on",
+        "reasons": [{"type": "gradual_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "stays at final step",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": "on"},
+          "off": {"key": "off", "value": "off"}
+        },
+        "defaultVariationKey": "off",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "on", "weight": 10000},
+            {"variationKey": "off", "weight": 90000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "id",
+          "startedAt": "2025-01-01T00:00:00Z",
+          "schedule": [
+            {
+              "durationMinutes": 60,
+              "variations": [
+                {"variationKey": "on", "weight": 10000},
+                {"variationKey": "off", "weight": 90000}
+              ]
+            },
+            {
+              "durationMinutes": 0,
+              "variations": [
+                {"variationKey": "on", "weight": 100000},
+                {"variationKey": "off", "weight": 0}
+              ]
+            }
+          ]
+        },
+        "offVariationKey": "off",
+        "targets": []
+      },
+      "context": {"user": {"id": "user-1"}},
+      "segments": {},
+      "options": {"now": "2025-01-08T00:00:00Z"},
+      "expected": {
+        "value": "on",
+        "variationKey": "on",
+        "reasons": [{"type": "gradual_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "target rollout with schedule",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant": {"key": "variant", "value": "variant"}
+        },
+        "defaultVariationKey": "control",
+        "offVariationKey": "control",
+        "targets": [
+          {
+            "name": "pro users rollout",
+            "sortOrder": 0,
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "plan",
+                "operator": "equals",
+                "value": "pro"
+              }
+            ],
+            "rollout": {
+              "variations": [
+                {"variationKey": "control", "weight": 90000},
+                {"variationKey": "variant", "weight": 10000}
+              ],
+              "bucketContextKind": "user",
+              "bucketAttributeKey": "id",
+              "startedAt": "2025-01-01T00:00:00Z",
+              "schedule": [
+                {
+                  "durationMinutes": 120,
+                  "variations": [
+                    {"variationKey": "control", "weight": 90000},
+                    {"variationKey": "variant", "weight": 10000}
+                  ]
+                },
+                {
+                  "durationMinutes": 0,
+                  "variations": [
+                    {"variationKey": "control", "weight": 0},
+                    {"variationKey": "variant", "weight": 100000}
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "context": {"user": {"id": "user-1", "plan": "pro"}},
+      "segments": {},
+      "options": {"now": "2025-01-01T00:30:00Z"},
+      "expected": {
+        "value": "control",
+        "variationKey": "control",
+        "reasons": [{"type": "rule_match"}, {"type": "gradual_rollout"}],
+        "matchedTargetName": "pro users rollout"
+      }
+    },
+    {
+      "name": "percentage_rollout for no schedule",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant": {"key": "variant", "value": "variant"}
+        },
+        "defaultVariationKey": "control",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "control", "weight": 50000},
+            {"variationKey": "variant", "weight": 50000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "key"
+        },
+        "offVariationKey": "control",
+        "targets": []
+      },
+      "context": {"user": {"key": "user-abc"}},
+      "segments": {},
+      "expected": {
+        "value": "variant",
+        "variationKey": "variant",
+        "reasons": [{"type": "percentage_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "future startedAt uses first step",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": "on"},
+          "off": {"key": "off", "value": "off"}
+        },
+        "defaultVariationKey": "off",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "on", "weight": 10000},
+            {"variationKey": "off", "weight": 90000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "id",
+          "startedAt": "2025-01-01T01:00:00Z",
+          "schedule": [
+            {
+              "durationMinutes": 120,
+              "variations": [
+                {"variationKey": "on", "weight": 10000},
+                {"variationKey": "off", "weight": 90000}
+              ]
+            },
+            {
+              "durationMinutes": 0,
+              "variations": [
+                {"variationKey": "on", "weight": 100000},
+                {"variationKey": "off", "weight": 0}
+              ]
+            }
+          ]
+        },
+        "offVariationKey": "off",
+        "targets": []
+      },
+      "context": {"user": {"id": "user-1"}},
+      "segments": {},
+      "options": {"now": "2025-01-01T00:00:00Z"},
+      "expected": {
+        "value": "off",
+        "variationKey": "off",
+        "reasons": [{"type": "gradual_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "deterministic same user same variation",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": "on"},
+          "off": {"key": "off", "value": "off"}
+        },
+        "defaultVariationKey": "off",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "on", "weight": 50000},
+            {"variationKey": "off", "weight": 50000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "id",
+          "startedAt": "2025-01-01T00:00:00Z",
+          "schedule": [
+            {
+              "durationMinutes": 120,
+              "variations": [
+                {"variationKey": "on", "weight": 50000},
+                {"variationKey": "off", "weight": 50000}
+              ]
+            },
+            {
+              "durationMinutes": 0,
+              "variations": [
+                {"variationKey": "on", "weight": 50000},
+                {"variationKey": "off", "weight": 50000}
+              ]
+            }
+          ]
+        },
+        "offVariationKey": "off",
+        "targets": []
+      },
+      "context": {"user": {"id": "user-1"}},
+      "segments": {},
+      "options": {"now": "2025-01-01T00:30:00Z"},
+      "expected": {
+        "value": "on",
+        "variationKey": "on",
+        "reasons": [{"type": "gradual_rollout"}, {"type": "default"}]
+      }
+    }
+  ]
+}

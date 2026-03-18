@@ -1,0 +1,148 @@
+{
+  "description": "Targets are evaluated in sortOrder; the first matching target wins.",
+  "tests": [
+    {
+      "name": "individual target wins over rule target when both match",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant-a": {"key": "variant-a", "value": "variant-a"},
+          "variant-b": {"key": "variant-b", "value": "variant-b"}
+        },
+        "defaultVariationKey": "control",
+        "offVariationKey": "control",
+        "targets": [
+          {
+            "name": "specific user",
+            "sortOrder": 0,
+            "variationKey": "variant-a",
+            "type": "individual",
+            "contextKind": "user",
+            "attributeKey": "userId",
+            "attributeValue": "user-1"
+          },
+          {
+            "name": "pro users",
+            "sortOrder": 1,
+            "variationKey": "variant-b",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "plan",
+                "operator": "equals",
+                "value": "pro"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"userId": "user-1", "plan": "pro"}},
+      "segments": {},
+      "expected": {
+        "value": "variant-a",
+        "variationKey": "variant-a",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "specific user"
+      }
+    },
+    {
+      "name": "rule target matches when individual does not",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant-a": {"key": "variant-a", "value": "variant-a"},
+          "variant-b": {"key": "variant-b", "value": "variant-b"}
+        },
+        "defaultVariationKey": "control",
+        "offVariationKey": "control",
+        "targets": [
+          {
+            "name": "specific user",
+            "sortOrder": 0,
+            "variationKey": "variant-a",
+            "type": "individual",
+            "contextKind": "user",
+            "attributeKey": "userId",
+            "attributeValue": "user-1"
+          },
+          {
+            "name": "pro users",
+            "sortOrder": 1,
+            "variationKey": "variant-b",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "plan",
+                "operator": "equals",
+                "value": "pro"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"userId": "user-2", "plan": "pro"}},
+      "segments": {},
+      "expected": {
+        "value": "variant-b",
+        "variationKey": "variant-b",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "pro users"
+      }
+    },
+    {
+      "name": "falls through to default when no targets match",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant-a": {"key": "variant-a", "value": "variant-a"},
+          "variant-b": {"key": "variant-b", "value": "variant-b"}
+        },
+        "defaultVariationKey": "control",
+        "offVariationKey": "control",
+        "targets": [
+          {
+            "name": "specific user",
+            "sortOrder": 0,
+            "variationKey": "variant-a",
+            "type": "individual",
+            "contextKind": "user",
+            "attributeKey": "userId",
+            "attributeValue": "user-1"
+          },
+          {
+            "name": "pro users",
+            "sortOrder": 1,
+            "variationKey": "variant-b",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "plan",
+                "operator": "equals",
+                "value": "pro"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"user": {"userId": "user-2", "plan": "free"}},
+      "segments": {},
+      "expected": {
+        "value": "control",
+        "variationKey": "control",
+        "reasons": [{"type": "default"}]
+      }
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gradual.so/schemas/snapshot.schema.json",
+  "title": "EnvironmentSnapshot",
+  "description": "Complete snapshot of feature flags and segments for an environment",
+  "type": "object",
+  "required": ["version", "generatedAt", "meta", "flags", "segments"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "description": "Monotonically increasing snapshot version"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of snapshot generation"
+    },
+    "meta": {
+      "type": "object",
+      "required": ["projectId", "organizationId", "environmentSlug", "environmentId"],
+      "properties": {
+        "projectId": { "type": "string" },
+        "organizationId": { "type": "string" },
+        "environmentSlug": { "type": "string" },
+        "environmentId": { "type": "string" }
+      }
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/SnapshotFlag" }
+    },
+    "segments": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/SnapshotSegment" }
+    }
+  },
+  "$defs": {
+    "TargetingOperator": {
+      "type": "string",
+      "enum": [
+        "equals", "not_equals", "contains", "not_contains",
+        "starts_with", "ends_with", "greater_than", "less_than",
+        "greater_than_or_equal", "less_than_or_equal",
+        "in", "not_in", "exists", "not_exists"
+      ]
+    },
+    "SnapshotRuleCondition": {
+      "type": "object",
+      "required": ["contextKind", "attributeKey", "operator", "value"],
+      "properties": {
+        "contextKind": { "type": "string" },
+        "attributeKey": { "type": "string" },
+        "operator": { "$ref": "#/$defs/TargetingOperator" },
+        "value": {}
+      }
+    },
+    "SnapshotIndividualEntry": {
+      "type": "object",
+      "required": ["contextKind", "attributeKey", "attributeValue"],
+      "properties": {
+        "contextKind": { "type": "string" },
+        "attributeKey": { "type": "string" },
+        "attributeValue": { "type": "string" }
+      }
+    },
+    "SnapshotSegment": {
+      "type": "object",
+      "required": ["key", "conditions"],
+      "properties": {
+        "key": { "type": "string" },
+        "conditions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SnapshotRuleCondition" }
+        },
+        "included": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SnapshotIndividualEntry" }
+        },
+        "excluded": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SnapshotIndividualEntry" }
+        }
+      }
+    },
+    "SnapshotRolloutVariation": {
+      "type": "object",
+      "required": ["variationKey", "weight"],
+      "properties": {
+        "variationKey": { "type": "string" },
+        "weight": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000,
+          "description": "Weight from 0-100000 for 0.001% precision"
+        }
+      }
+    },
+    "SnapshotScheduleStep": {
+      "type": "object",
+      "required": ["durationMinutes", "variations"],
+      "properties": {
+        "durationMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Duration in minutes. 0 means permanent final step."
+        },
+        "variations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SnapshotRolloutVariation" }
+        }
+      }
+    },
+    "SnapshotRollout": {
+      "type": "object",
+      "required": ["variations", "bucketContextKind", "bucketAttributeKey"],
+      "properties": {
+        "variations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SnapshotRolloutVariation" }
+        },
+        "bucketContextKind": { "type": "string" },
+        "bucketAttributeKey": { "type": "string" },
+        "seed": { "type": "string" },
+        "schedule": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SnapshotScheduleStep" }
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "SnapshotVariation": {
+      "type": "object",
+      "required": ["key", "value"],
+      "properties": {
+        "key": { "type": "string" },
+        "value": {}
+      }
+    },
+    "SnapshotTarget": {
+      "type": "object",
+      "required": ["type", "sortOrder"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["rule", "individual", "segment"]
+        },
+        "sortOrder": { "type": "integer" },
+        "name": { "type": "string" },
+        "variationKey": { "type": "string" },
+        "rollout": { "$ref": "#/$defs/SnapshotRollout" },
+        "conditions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SnapshotRuleCondition" }
+        },
+        "contextKind": { "type": "string" },
+        "attributeKey": { "type": "string" },
+        "attributeValue": { "type": "string" },
+        "segmentKey": { "type": "string" }
+      }
+    },
+    "SnapshotFlag": {
+      "type": "object",
+      "required": ["key", "type", "enabled", "variations", "offVariationKey", "targets"],
+      "properties": {
+        "key": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["boolean", "string", "number", "json"]
+        },
+        "enabled": { "type": "boolean" },
+        "variations": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/SnapshotVariation" }
+        },
+        "offVariationKey": { "type": "string" },
+        "targets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SnapshotTarget" }
+        },
+        "defaultVariationKey": { "type": "string" },
+        "defaultRollout": { "$ref": "#/$defs/SnapshotRollout" }
+      }
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "description": "Individual targeting matches specific attribute values for a given context kind.",
+  "tests": [
+    {
+      "name": "matches individual target by attribute",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "specific user",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "individual",
+            "contextKind": "user",
+            "attributeKey": "userId",
+            "attributeValue": "user-123"
+          }
+        ]
+      },
+      "context": {
+        "user": {"userId": "user-123"}
+      },
+      "segments": {},
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "specific user"
+      }
+    },
+    {
+      "name": "does not match different user",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "specific user",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "individual",
+            "contextKind": "user",
+            "attributeKey": "userId",
+            "attributeValue": "user-123"
+          }
+        ]
+      },
+      "context": {
+        "user": {"userId": "user-456"}
+      },
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "does not match when context kind is missing",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "specific user",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "individual",
+            "contextKind": "user",
+            "attributeKey": "userId",
+            "attributeValue": "user-123"
+          }
+        ]
+      },
+      "context": {
+        "device": {"userId": "user-123"}
+      },
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    }
+  ]
+}

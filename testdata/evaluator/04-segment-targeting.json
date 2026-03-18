@@ -1,0 +1,124 @@
+{
+  "description": "Segment targeting resolves segment references and evaluates their conditions.",
+  "tests": [
+    {
+      "name": "matches segment conditions",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "beta segment",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "segment",
+            "segmentKey": "beta-users"
+          }
+        ]
+      },
+      "context": {"user": {"betaUser": true}},
+      "segments": {
+        "beta-users": {
+          "key": "beta-users",
+          "conditions": [
+            {
+              "contextKind": "user",
+              "attributeKey": "betaUser",
+              "operator": "equals",
+              "value": true
+            }
+          ],
+          "included": [],
+          "excluded": []
+        }
+      },
+      "expected": {
+        "value": false,
+        "variationKey": "off",
+        "reasons": [{"type": "rule_match"}],
+        "matchedTargetName": "beta segment"
+      }
+    },
+    {
+      "name": "does not match segment when condition fails",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "beta segment",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "segment",
+            "segmentKey": "beta-users"
+          }
+        ]
+      },
+      "context": {"user": {"betaUser": false}},
+      "segments": {
+        "beta-users": {
+          "key": "beta-users",
+          "conditions": [
+            {
+              "contextKind": "user",
+              "attributeKey": "betaUser",
+              "operator": "equals",
+              "value": true
+            }
+          ],
+          "included": [],
+          "excluded": []
+        }
+      },
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "falls through when segment not found",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "missing segment",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "segment",
+            "segmentKey": "nonexistent"
+          }
+        ]
+      },
+      "context": {"user": {"betaUser": true}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    }
+  ]
+}

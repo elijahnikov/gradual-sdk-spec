@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gradual.so/schemas/evaluation-context.schema.json",
+  "title": "EvaluationContext",
+  "description": "Context object keyed by context kind (e.g. 'user', 'company', 'device') with arbitrary attributes",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {}
+  }
+}

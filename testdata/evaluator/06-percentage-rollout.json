@@ -1,0 +1,278 @@
+{
+  "description": "Percentage rollout uses deterministic hashing to assign users to variations based on bucket weights.",
+  "tests": [
+    {
+      "name": "deterministic bucketing - user-123 gets control",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant": {"key": "variant", "value": "variant"}
+        },
+        "defaultVariationKey": "control",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "control", "weight": 50000},
+            {"variationKey": "variant", "weight": 50000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "key"
+        },
+        "offVariationKey": "control",
+        "targets": []
+      },
+      "context": {"user": {"key": "user-123"}},
+      "segments": {},
+      "expected": {
+        "value": "control",
+        "variationKey": "control",
+        "reasons": [{"type": "percentage_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "deterministic bucketing - user-456 gets control",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant": {"key": "variant", "value": "variant"}
+        },
+        "defaultVariationKey": "control",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "control", "weight": 50000},
+            {"variationKey": "variant", "weight": 50000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "key"
+        },
+        "offVariationKey": "control",
+        "targets": []
+      },
+      "context": {"user": {"key": "user-456"}},
+      "segments": {},
+      "expected": {
+        "value": "control",
+        "variationKey": "control",
+        "reasons": [{"type": "percentage_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "deterministic bucketing - user-abc gets variant",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant": {"key": "variant", "value": "variant"}
+        },
+        "defaultVariationKey": "control",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "control", "weight": 50000},
+            {"variationKey": "variant", "weight": 50000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "key"
+        },
+        "offVariationKey": "control",
+        "targets": []
+      },
+      "context": {"user": {"key": "user-abc"}},
+      "segments": {},
+      "expected": {
+        "value": "variant",
+        "variationKey": "variant",
+        "reasons": [{"type": "percentage_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "100% to one variation",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant": {"key": "variant", "value": "variant"}
+        },
+        "defaultVariationKey": "control",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "variant", "weight": 100000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "key"
+        },
+        "offVariationKey": "control",
+        "targets": []
+      },
+      "context": {"user": {"key": "user-1"}},
+      "segments": {},
+      "expected": {
+        "value": "variant",
+        "variationKey": "variant",
+        "reasons": [{"type": "percentage_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "missing bucket attribute uses anonymous",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant": {"key": "variant", "value": "variant"}
+        },
+        "defaultVariationKey": "control",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "control", "weight": 50000},
+            {"variationKey": "variant", "weight": 50000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "key"
+        },
+        "offVariationKey": "control",
+        "targets": []
+      },
+      "context": {},
+      "segments": {},
+      "expected": {
+        "value": "control",
+        "variationKey": "control",
+        "reasons": [{"type": "percentage_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "default rollout reasons include percentage_rollout and default",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant": {"key": "variant", "value": "variant"}
+        },
+        "defaultVariationKey": "control",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "control", "weight": 50000},
+            {"variationKey": "variant", "weight": 50000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "key"
+        },
+        "offVariationKey": "control",
+        "targets": []
+      },
+      "context": {"user": {"key": "user-abc"}},
+      "segments": {},
+      "expected": {
+        "value": "variant",
+        "variationKey": "variant",
+        "reasons": [{"type": "percentage_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "respects seed - user-xyz with my-seed",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant": {"key": "variant", "value": "variant"}
+        },
+        "defaultVariationKey": "control",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "control", "weight": 50000},
+            {"variationKey": "variant", "weight": 50000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "key",
+          "seed": "my-seed"
+        },
+        "offVariationKey": "control",
+        "targets": []
+      },
+      "context": {"user": {"key": "user-xyz"}},
+      "segments": {},
+      "expected": {
+        "value": "variant",
+        "variationKey": "variant",
+        "reasons": [{"type": "percentage_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "respects seed - user-xyz with different-seed",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant": {"key": "variant", "value": "variant"}
+        },
+        "defaultVariationKey": "control",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "control", "weight": 50000},
+            {"variationKey": "variant", "weight": 50000}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "key",
+          "seed": "different-seed"
+        },
+        "offVariationKey": "control",
+        "targets": []
+      },
+      "context": {"user": {"key": "user-xyz"}},
+      "segments": {},
+      "expected": {
+        "value": "variant",
+        "variationKey": "variant",
+        "reasons": [{"type": "percentage_rollout"}, {"type": "default"}]
+      }
+    },
+    {
+      "name": "three-way split",
+      "flag": {
+        "key": "three-way-split",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant-a": {"key": "variant-a", "value": "variant-a"},
+          "variant-b": {"key": "variant-b", "value": "variant-b"}
+        },
+        "defaultVariationKey": "control",
+        "defaultRollout": {
+          "variations": [
+            {"variationKey": "control", "weight": 33334},
+            {"variationKey": "variant-a", "weight": 33333},
+            {"variationKey": "variant-b", "weight": 33333}
+          ],
+          "bucketContextKind": "user",
+          "bucketAttributeKey": "key"
+        },
+        "offVariationKey": "control",
+        "targets": []
+      },
+      "context": {"user": {"key": "consistent-user"}},
+      "segments": {},
+      "expected": {
+        "value": "variant-b",
+        "variationKey": "variant-b",
+        "reasons": [{"type": "percentage_rollout"}, {"type": "default"}]
+      }
+    }
+  ]
+}

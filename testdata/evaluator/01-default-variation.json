@@ -1,0 +1,71 @@
+{
+  "description": "When no targets match, the flag returns the default variation.",
+  "tests": [
+    {
+      "name": "returns default variation",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": []
+      },
+      "context": {},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "returns string default variation",
+      "flag": {
+        "key": "test-flag",
+        "type": "string",
+        "enabled": true,
+        "variations": {
+          "control": {"key": "control", "value": "control"},
+          "variant": {"key": "variant", "value": "variant"}
+        },
+        "defaultVariationKey": "control",
+        "offVariationKey": "control",
+        "targets": []
+      },
+      "context": {},
+      "segments": {},
+      "expected": {
+        "value": "control",
+        "variationKey": "control",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "returns number default variation",
+      "flag": {
+        "key": "test-flag",
+        "type": "number",
+        "enabled": true,
+        "variations": {
+          "low": {"key": "low", "value": 10},
+          "high": {"key": "high", "value": 100}
+        },
+        "defaultVariationKey": "low",
+        "offVariationKey": "low",
+        "targets": []
+      },
+      "context": {},
+      "segments": {},
+      "expected": {
+        "value": 10,
+        "variationKey": "low",
+        "reasons": [{"type": "default"}]
+      }
+    }
+  ]
+}

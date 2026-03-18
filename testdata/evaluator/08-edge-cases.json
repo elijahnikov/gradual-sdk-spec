@@ -1,0 +1,86 @@
+{
+  "description": "Edge cases including unknown variation keys, JSON flag types, and missing context kinds.",
+  "tests": [
+    {
+      "name": "unknown default variation key",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "nonexistent",
+        "offVariationKey": "off",
+        "targets": []
+      },
+      "context": {},
+      "segments": {},
+      "expected": {
+        "value": null,
+        "variationKey": null,
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "json flag type",
+      "flag": {
+        "key": "test-flag",
+        "type": "json",
+        "enabled": true,
+        "variations": {
+          "dark": {"key": "dark", "value": {"theme": "dark", "limit": 100}},
+          "light": {"key": "light", "value": {"theme": "light", "limit": 50}}
+        },
+        "defaultVariationKey": "dark",
+        "offVariationKey": "light",
+        "targets": []
+      },
+      "context": {},
+      "segments": {},
+      "expected": {
+        "value": {"theme": "dark", "limit": 100},
+        "variationKey": "dark",
+        "reasons": [{"type": "default"}]
+      }
+    },
+    {
+      "name": "missing context kind falls through",
+      "flag": {
+        "key": "test-flag",
+        "type": "boolean",
+        "enabled": true,
+        "variations": {
+          "on": {"key": "on", "value": true},
+          "off": {"key": "off", "value": false}
+        },
+        "defaultVariationKey": "on",
+        "offVariationKey": "off",
+        "targets": [
+          {
+            "name": "user rule",
+            "sortOrder": 0,
+            "variationKey": "off",
+            "type": "rule",
+            "conditions": [
+              {
+                "contextKind": "user",
+                "attributeKey": "plan",
+                "operator": "equals",
+                "value": "pro"
+              }
+            ]
+          }
+        ]
+      },
+      "context": {"device": {"plan": "pro"}},
+      "segments": {},
+      "expected": {
+        "value": true,
+        "variationKey": "on",
+        "reasons": [{"type": "default"}]
+      }
+    }
+  ]
+}

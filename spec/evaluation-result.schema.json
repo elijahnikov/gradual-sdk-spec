@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gradual.so/schemas/evaluation-result.schema.json",
+  "title": "EvaluationResult",
+  "description": "Canonical evaluation result produced by the evaluator",
+  "type": "object",
+  "required": ["schemaVersion", "key", "value", "reasons", "flagVersion", "evaluatedAt"],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "key": {
+      "type": "string",
+      "description": "Flag key that was evaluated"
+    },
+    "value": {
+      "description": "Resolved flag value"
+    },
+    "variationKey": {
+      "type": "string",
+      "description": "Key of the matched variation"
+    },
+    "reasons": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Reason" }
+    },
+    "ruleId": {
+      "type": "string",
+      "description": "ID of the matched rule target"
+    },
+    "flagVersion": {
+      "type": "integer"
+    },
+    "policyVersion": {
+      "type": "integer"
+    },
+    "evaluatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evaluationDurationUs": {
+      "type": "integer",
+      "description": "Evaluation duration in microseconds"
+    },
+    "inputsUsed": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of context attributes accessed during evaluation"
+    },
+    "traceId": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "Reason": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "ruleId"],
+          "properties": {
+            "type": { "const": "rule_match" },
+            "ruleId": { "type": "string" },
+            "ruleName": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "percentage", "bucket"],
+          "properties": {
+            "type": { "const": "percentage_rollout" },
+            "percentage": { "type": "number" },
+            "bucket": { "type": "integer" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "stepIndex", "percentage", "bucket"],
+          "properties": {
+            "type": { "const": "gradual_rollout" },
+            "stepIndex": { "type": "integer" },
+            "percentage": { "type": "number" },
+            "bucket": { "type": "integer" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "default" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "off" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "detail"],
+          "properties": {
+            "type": { "const": "error" },
+            "detail": { "type": "string" },
+            "errorCode": { "type": "string" }
+          }
+        }
+      ]
+    }
+  }
+}
