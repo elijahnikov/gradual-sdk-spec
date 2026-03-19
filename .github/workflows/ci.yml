@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate-json:
+    name: Validate JSON files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate all JSON files parse correctly
+        run: |
+          exit_code=0
+          for file in $(find . -name '*.json' -not -path './.git/*'); do
+            if node -e "JSON.parse(require('fs').readFileSync('$file', 'utf8'))" 2>/dev/null; then
+              echo "OK: $file"
+            else
+              echo "FAIL: $file"
+              exit_code=1
+            fi
+          done
+          exit $exit_code
+
+      - name: Validate JSON schemas have required fields
+        run: |
+          exit_code=0
+          for file in spec/*.schema.json; do
+            # Check that each schema has $schema, title, and type keys
+            node -e "
+              const s = JSON.parse(require('fs').readFileSync('$file', 'utf8'));
+              const missing = [];
+              if (!s['\$schema']) missing.push('\$schema');
+              if (!s.title) missing.push('title');
+              if (!s.type) missing.push('type');
+              if (missing.length) {
+                console.error('FAIL: $file is missing: ' + missing.join(', '));
+                process.exit(1);
+              }
+              console.log('OK: $file');
+            " || exit_code=1
+          done
+          exit $exit_code
